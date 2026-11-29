@@ -15,7 +15,9 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# Priority order: local first, then cloud.
+# Priority order: local first, then cloud. ``edge_tts`` is intentionally
+# absent: it sends text to Microsoft without an API key the user opted into,
+# so it is used only when configured explicitly as ``speech.tts_backend``.
 TTS_BACKEND_ORDER = ("kokoro", "openai_tts", "cartesia", "elevenlabs")
 
 # Voice IDs are backend-specific and NOT portable. ``speech.voice_id`` applies
@@ -26,6 +28,7 @@ BACKEND_DEFAULT_VOICE = {
     "openai_tts": "onyx",  # deepest OpenAI preset
     "cartesia": "",  # no safe static default; let Cartesia choose
     "elevenlabs": "JBFqnCBsd6RMkjVDRZzb",  # "George", British male
+    "edge_tts": "ko-KR-SunHiNeural",  # Korean female
 }
 
 
