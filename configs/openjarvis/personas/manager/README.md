@@ -3,6 +3,19 @@
 개인 비서 겸 매니저 역할의 페르소나입니다. `secretary-manager` 프리셋과 함께 사용합니다.
 Google 캘린더는 연동하지 않으며, Gmail·텔레그램·아침 브리핑을 사용합니다.
 
+## 한 번에 설치
+
+```bash
+git clone https://github.com/park-shark1/OpenJarvis.git
+bash OpenJarvis/scripts/install-secretary-manager.sh
+```
+
+도구 설치, 모델 다운로드, 설정·페르소나 적용, 브리핑 예약까지 진행합니다.
+기존 `config.toml` 은 백업하고, 이미 채운 `USER.md` / `MEMORY.md` 는 덮어쓰지 않습니다.
+옵션은 `--help` 로 확인하십시오.
+
+## 수동 설치
+
 ```bash
 jarvis init --preset secretary-manager --force
 mkdir -p ~/.openjarvis/personas/manager ~/.openjarvis/prompts/personas
