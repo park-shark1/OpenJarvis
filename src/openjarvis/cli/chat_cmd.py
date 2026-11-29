@@ -273,6 +273,9 @@ def chat(
                                     )
                                 elif isinstance(tcls, BaseTool):
                                     tool_instances.append(tcls)
+                        from openjarvis.cli.ask import _inject_runtime_deps
+
+                        _inject_runtime_deps(tool_instances, config)
                     mcp_tools, mcp_clients = _load_mcp_tools(
                         config, tool_names_list, tool_instances, console
                     )

@@ -301,6 +301,52 @@ _MEMORY_TOOLS = frozenset(
 _CHANNEL_TOOLS = frozenset({"channel_send", "channel_list", "channel_status"})
 
 
+def _resolve_channel_for_tools(tool_names, config):
+    """Build the configured channel backend when a channel tool is requested.
+
+    Returns ``None`` when no ``channel_*`` tool is requested, when
+    ``[channel]`` is disabled or has no ``default_channel``, or when the
+    backend cannot be created. The channel is not ``connect()``-ed: sending
+    does not need the inbound listener, and starting one from a one-shot
+    CLI call would compete with ``jarvis serve`` for the same bot.
+    """
+    names = {str(n).strip() for n in (tool_names or [])}
+    if not names & _CHANNEL_TOOLS:
+        return None
+    channel_cfg = getattr(config, "channel", None)
+    if channel_cfg is None or not channel_cfg.enabled:
+        return None
+    if not channel_cfg.default_channel:
+        return None
+    try:
+        from openjarvis.system.builder import SystemBuilder
+
+        return SystemBuilder(config)._resolve_channel(config, None)
+    except Exception as exc:
+        logger.warning(
+            "Channel backend %r unavailable: %s", channel_cfg.default_channel, exc
+        )
+        return None
+
+
+def _inject_runtime_deps(tools, config) -> None:
+    """Give already-built memory and channel tools their backends.
+
+    Used by callers that instantiate tools straight from the registry
+    (``jarvis chat``), where memory and channel tools would otherwise load
+    with no backend and fail on every call.
+    """
+    names = {t.spec.name for t in tools}
+    memory_backend = _get_memory_backend(config) if names & _MEMORY_TOOLS else None
+    channel = _resolve_channel_for_tools(names, config)
+    for tool in tools:
+        name = tool.spec.name
+        if name in _MEMORY_TOOLS and getattr(tool, "_backend", "x") is None:
+            tool._backend = memory_backend
+        elif name in _CHANNEL_TOOLS and getattr(tool, "_channel", "x") is None:
+            tool._channel = channel
+
+
 def _build_tools(
     tool_names: list[str],
     config,
@@ -400,7 +446,13 @@ def _run_agent(
         # Trigger tool registration
         import openjarvis.tools  # noqa: F401
 
-        tools = _build_tools(tool_names, config, engine, model_name)
+        tools = _build_tools(
+            tool_names,
+            config,
+            engine,
+            model_name,
+            channel=_resolve_channel_for_tools(tool_names, config),
+        )
 
     # MCP tools from config.tools.mcp.servers. Loaded regardless of
     # tool_names — if the caller passed --tools, the loader filters MCP

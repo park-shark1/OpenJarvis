@@ -73,6 +73,7 @@ from the [latest release](https://github.com/open-jarvis/OpenJarvis/releases/lat
 | `deep-research` | Multi-hop research across indexed docs with citations |
 | `code-assistant` | Agent with code execution, file I/O, and shell access |
 | `scheduled-monitor` | Stateful agent on a schedule with memory |
+| `secretary-manager` | Personal secretary + talent-manager persona (Korean): Gmail triage, Telegram send with confirmation, morning briefing |
 | `chat-simple` | Lightweight conversation, no tools |
 
 Example:
