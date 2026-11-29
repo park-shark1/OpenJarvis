@@ -11,6 +11,7 @@
 #   7. 호칭·날씨·뉴스 설정
 #   8. Gmail 로그인 연결
 #   9. 아침 브리핑 예약 + 예약 실행기 시작
+#   (음성 대화: 한국어 음성 인식 + 무료 한국어 음성 출력 포함)
 #
 # 사용법:
 #   bash scripts/install-secretary-manager.sh            # 질문에 답하며 설치
@@ -115,6 +116,15 @@ if ! command -v ollama >/dev/null 2>&1; then
 fi
 info "Ollama 확인"
 
+# 마이크 입력·소리 재생에 쓰는 PortAudio (Linux 는 별도 설치가 필요할 수 있음)
+if [[ "$OS" == "Linux" ]] && ! ldconfig -p 2>/dev/null | grep -q libportaudio; then
+    if [[ $ASSUME_YES -eq 0 ]] && command -v apt-get >/dev/null 2>&1 && confirm "음성 기능용 PortAudio 를 설치하시겠습니까? (sudo 필요)"; then
+        sudo apt-get install -y libportaudio2 || warn "PortAudio 설치 실패. 음성 대화가 동작하지 않을 수 있습니다."
+    else
+        warn "PortAudio 가 없으면 음성 대화가 동작하지 않습니다 (예: sudo apt-get install libportaudio2)"
+    fi
+fi
+
 # ── 2. 저장소 ───────────────────────────────────────────────
 step 2/9 "저장소 준비"
 
@@ -140,7 +150,8 @@ step 3/9 "Python 환경 설치 (몇 분 걸립니다)"
 
 # 성능용 확장은 Python 3.11–3.13 에서만 빌드되므로 3.12 로 고정합니다.
 export UV_PYTHON="${UV_PYTHON:-3.12}"
-uv sync
+# speech: 음성 인식(faster-whisper) / speech-edge: 무료 한국어 음성
+uv sync --extra speech --extra speech-edge
 if command -v cargo >/dev/null 2>&1; then
     if uv run maturin develop -m rust/crates/openjarvis-python/Cargo.toml; then
         info "성능용 확장 빌드 완료"
@@ -289,7 +300,9 @@ cat <<EOF
   2. 상태 점검:   cd "$REPO_DIR" && uv run jarvis doctor
   3. 써 보기:     uv run jarvis ask "안 읽은 메일 중 회신 필요한 것만 추려줘"
                   uv run jarvis                       (대화 모드)
-                  uv run jarvis digest --text-only    (오늘 브리핑)
+                  uv run jarvis digest                (오늘 브리핑, 음성)
+                  uv run jarvis chat --voice          (말로 대화)
 
-음성 브리핑을 원하시면 OPENAI_API_KEY 를 설정하십시오. 없어도 글 브리핑은 만들어집니다.
+음성: 듣기는 내 컴퓨터에서 처리하고, 말하기는 무료 Microsoft 한국어 음성을 씁니다.
+      첫 음성 대화 때 인식 모델(약 500MB)을 한 번 내려받습니다.
 EOF

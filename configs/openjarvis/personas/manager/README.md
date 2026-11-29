@@ -32,3 +32,15 @@ jarvis scheduler start                     # 예약 실행기
 - `USER.md`: 호칭, 활동 분야, 텔레그램 chat ID — 직접 채우십시오
 - `MEMORY.md`: 일정 선호, 업무 기준, 거래처 정보 — 채울수록 판단이 정확해집니다
 - `../../prompts/personas/manager.md`: 아침 브리핑 전용 말투
+
+## 음성
+
+```bash
+jarvis chat --voice      # 말로 대화 (말을 멈추면 자동으로 인식)
+jarvis digest            # 아침 브리핑을 음성으로
+```
+
+- 듣기: `faster-whisper`(small 모델)로 내 컴퓨터에서 한국어를 인식합니다. 음성은 외부로 나가지 않습니다. 첫 사용 때 모델을 한 번 내려받습니다(약 500MB).
+- 말하기: Microsoft Edge 한국어 음성(`ko-KR-SunHiNeural`)을 씁니다. 무료이고 키가 필요 없지만, 답변 글이 Microsoft 서버로 전송됩니다.
+- 남성 음성은 `config.toml` 의 `voice_id` 를 `ko-KR-InJoonNeural` 로 바꾸십시오.
+- 필요 패키지: `uv sync --extra speech --extra speech-edge` (설치 스크립트가 자동으로 설치)
